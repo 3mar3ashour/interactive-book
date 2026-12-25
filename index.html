@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>كتاب تفاعلي</title><link rel="icon" href="data:,">
+<style>#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:#b3e4ea;color:#0b5964;font:600 19px/1.7 system-ui,sans-serif}#boot i{width:190px;height:8px;border-radius:4px;background:#fff;overflow:hidden}#boot i::before{content:"";display:block;height:100%;width:var(--w,0%);background:#00889e;transition:width .2s}#boot button{padding:9px 26px;border:0;border-radius:24px;background:#0b6472;color:#fff;font:inherit;cursor:pointer}</style></head>
+<body><div id="boot" role="status"><span>جارٍ فتح الكتاب</span><i></i></div>
+<script>(async()=>{const boot=document.getElementById('boot'),say=(t,b)=>{boot.replaceChildren(Object.assign(document.createElement('span'),{textContent:t}));if(b){const x=Object.assign(document.createElement('button'),{textContent:'أعد المحاولة'});x.onclick=()=>location.reload();boot.append(x)}};
+const k=(location.hash.match(/k=([\w-]{43})/)||[])[1];if(!k)return say('الرابط ناقص. اطلب ممن أرسله أن يرسله لك كاملًا.');
+if(!window.crypto||!crypto.subtle)return say('هذا المتصفح قديم. افتح الرابط في متصفح أحدث.');
+const raw=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let key;try{key=await crypto.subtle.importKey('raw',raw(k),'AES-GCM',false,['decrypt'])}catch{return say('الرابط غير صحيح. اطلب ممن أرسله أن يرسله لك كاملًا.')}
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),open=b=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+const get=async(n,o)=>{for(let i=0;;i++)try{const r=await fetch(n,o);if(!r.ok)throw Error(r.status);return await open(await r.arrayBuffer())}catch(e){if(i>1||e.name==='OperationError')throw e;await wait(500*(i+1))}};
+const im={};window.NET={key:k,get,img:p=>im[p]||(im[p]=get(p).then(b=>URL.createObjectURL(new Blob([b],{type:'image/webp'}))).catch(e=>{delete im[p];throw e}))};
+try{const z='DecompressionStream'in window,r=await fetch(z?'appz':'app',{cache:'no-cache'});if(!r.ok)throw Error(r.status);const N=+r.headers.get('content-length')||0,bar=boot.querySelector('i');let b;
+if(r.body&&N){const R=r.body.getReader(),c=[];let g=0;for(;;){const{done,value}=await R.read();if(done)break;c.push(value);g+=value.length;bar.style.setProperty('--w',Math.min(100,g/N*100)+'%')}b=await new Blob(c).arrayBuffer()}else b=await r.arrayBuffer();
+b=await open(b);if(z)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const A=JSON.parse(new TextDecoder().decode(b));
+document.title=A.title;document.head.append(Object.assign(document.createElement('style'),{textContent:A.css}));boot.remove();document.body.insertAdjacentHTML('afterbegin',A.body);for(const j of A.js)document.body.append(Object.assign(document.createElement('script'),{textContent:j}))}
+catch(e){say(e.name==='OperationError'?'الرابط غير صحيح. اطلب ممن أرسله أن يرسله لك كاملًا.':'تعذّر فتح الكتاب. تحقق من اتصالك بالإنترنت.',e.name!=='OperationError')}})()</script></body></html>
